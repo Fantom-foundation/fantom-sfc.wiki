@@ -109,7 +109,7 @@ or validator has withdrawn already
 
 ### Partially withdraw delegated stake
 
-Finalize withdrawal request. Erases delegation object and withdraws stake, transfers stake to account address.
+Finalize withdrawal request. Erases request object and withdraws requested stake, transfers requested stake to account address.
 
 Note that a number of seconds and epochs must elapse since `prepareToWithdrawDelegationPartial` call.
 
