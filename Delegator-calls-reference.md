@@ -26,7 +26,7 @@ sfc.createDelegation(`stakerID`, {from: `address`, value: web3.toWei(`amount`, "
 
 Increase stake by amount of sent FTM.
 
-Note that it's not possible to call this function until all the rewards are claimed (rewards may be claimed even if they're locked).
+Note that it's not possible to call this function until all the rewards are claimed (rewards may be claimed even if they're locked). Locked rewards that are claimed are stashed until they are unlocked.
 
 The new stake will be applied in next epoch.
 
@@ -39,18 +39,17 @@ sfc.increaseDelegation({from:`address`, value: web3.toWei(`amount`, "ftm")})
 #### Checks
 - Delegation must exist
 - Delegation isn't deactivated
-- All delegation rewards are claimed
+- All delegation rewards are claimed. Locked rewards that are claimed are stashed until they are unlocked.
 - Staker is active: staker isn't a cheater, isn't pruned for being offline, didn't prepare to withdraw
 - Increased amount is greater or equal to `sfc.minDelegationIncrease()`
 
 ### Request to fully withdraw delegated stake
 
-Put in a request to withdraw delegated stake. After a number of seconds and epochs have passed since calling the function below, you will be able to call withdrawDelegation() successfully.
+Put in a request to withdraw delegated stake. After a number of seconds and epochs have passed since calling the function below, you will be able to call `withdrawDelegation()` successfully.
 
 Note that it's not possible to call this function until all the rewards are claimed (rewards may be claimed even if they're locked).
 
-Pay attention that stashed rewards will be burned within this call, unless delegator called this function AFTER validator
-has prepared to withdraw.
+Pay attention that stashed rewards will be burned within this call, unless delegator called this function AFTER validator has prepared to withdraw.
 
 The validator's stake will be decreased in next epoch by amount of delegation.
 
@@ -65,12 +64,11 @@ sfc.prepareToWithdrawDelegation({from: `address`})
 
 ### Request to partially withdraw delegated stake
 
-Put in a request to partially withdraw delegated stake. After a number of seconds and epochs have passed since calling the function below, you will be able to call withdrawByRequest() successfully.
+Put in a request to partially withdraw delegated stake. After a number of seconds and epochs have passed since calling the function below, you will be able to call `withdrawByRequest()` successfully.
 
-Note that it's not possible to call this function until all the rewards are claimed (rewards may be claimed even if they're locked).
+Note that it's not possible to call this function until all the rewards are claimed (rewards may be claimed even if they're locked). Locked rewards that are claimed are stashed until they are unlocked.
 
-Pay attention that proportional part of stashed rewards will be burned within this call, unless delegator called this function AFTER validator
-has prepared to withdraw.
+**The proportional part of stashed rewards will be burned within this call, unless delegator called this function AFTER validator has prepared to withdraw**.
 
 `request ID` is any number which wasn't used by delegator before.
 Remember this number, it'll be needed to finalize withdrawal. Use `0` if not sure.
@@ -95,7 +93,7 @@ sfc.prepareToWithdrawDelegationPartial(`request ID`, web3.toWei(`amount to withd
 
 Withdraw delegated stake. Erases delegation object and withdraws delegated stake.
 
-Note that a number of seconds and epochs must elaspe since `prepareToWithdrawDelegation` call.
+Note that a number of seconds and epochs must elapse since `prepareToWithdrawDelegation` call.
 
 If staker is a cheater (i.e. doublesigned in DAG), then delegation will be erased, but delegated stake won't be withdrawn (i.e. will be slashed).
 
@@ -113,7 +111,7 @@ or validator has withdrawn already
 
 Finalize withdrawal request. Erases delegation object and withdraws stake, transfers stake to account address.
 
-Note that a number of seconds and epochs must elaspe since `prepareToWithdrawDelegationPartial` call.
+Note that a number of seconds and epochs must elapse since `prepareToWithdrawDelegationPartial` call.
 
 If staker is a cheater (i.e. doublesigned in DAG), then object will be erased, but stake won't be withdrawn (i.e. will be slashed).
 
