@@ -97,7 +97,7 @@ sfc.withdrawStake({from: `address`})
 
 ### Partially withdraw stake
 
-Finalize withdrawal request. Erases staker object and withdraws stake, transfers stake to account address.
+Finalize withdrawal request. Erases request object and withdraws requested stake, transfers requested stake to account address.
 
 Note that a number of seconds and epochs must elaspe since `prepareToWithdrawStakePartial` call.
 
