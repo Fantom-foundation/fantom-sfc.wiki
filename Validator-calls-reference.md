@@ -7,11 +7,11 @@ Create a new validator (staker)
 Minimum stake is 3175000 FTM
 
 ```js
-sfc.createStake([], {from:`address`, value: web3.toWei(`amount`, "ftm")})
+sfc.contract.createStake([], {from:`address`, value: web3.toWei(`amount`, "ftm")})
 ```
 
 #### Checks
-- Stake amount is greater or equal to `sfc.minStake()`
+- Stake amount is greater or equal to `sfc.contract.minStake()`
 - This address isn't a staker
 - This address isn't a delegator
 
@@ -22,11 +22,11 @@ Increase stake by amount of sent FTM.
 The new stake will be applied in next epoch.
 
 ```js
-sfc.increaseStake({from:`address`, value: web3.toWei(`amount`, "ftm")})
+sfc.contract.increaseStake({from:`address`, value: web3.toWei(`amount`, "ftm")})
 ```
 
 #### Checks
-- Amount is greater or equal to `sfc.minStakeIncrease()`
+- Amount is greater or equal to `sfc.contract.minStakeIncrease()`
 - Staker exists
 - Staker is active: staker isn't a cheater, isn't pruned for being offline, didn't prepare to withdraw
 
@@ -43,7 +43,7 @@ After calling this function, validators won't be a validator in next epoch.
 This call doesn't affect already earned rewards by delegators and staker.
 
 ```js
-sfc.prepareToWithdrawStake({from: `address`})
+sfc.contract.prepareToWithdrawStake({from: `address`})
 ```
 
 #### Checks
@@ -69,7 +69,7 @@ This call doesn't affect already earned rewards by delegators.
 The validator's stake will be decreased in next epoch by `amount`.
 
 ```js
-sfc.prepareToWithdrawStakePartial(`request ID`, web3.toWei(`amount to withdraw`, "ftm"), {from: `address`})
+sfc.contract.prepareToWithdrawStakePartial(`request ID`, web3.toWei(`amount to withdraw`, "ftm"), {from: `address`})
 ```
 
 #### Checks
@@ -88,12 +88,12 @@ After enough seconds and epochs have passed since calling PreparedToWithdrawStak
 If staker is a cheater (i.e. doublesigned in DAG), then staker will be erased, but delegated stake won't be withdrawn (i.e. will be slashed).
 
 ```js
-sfc.withdrawStake({from: `address`})
+sfc.contract.withdrawStake({from: `address`})
 ```
 
 #### Checks
-- Passed at least `sfc.stakeLockPeriodTime()` seconds since `prepareToWithdrawStake` was called
-- Passed at least `sfc.stakeLockPeriodEpochs()` epochs since `prepareToWithdrawStake` was called
+- Passed at least `sfc.contract.stakeLockPeriodTime()` seconds since `prepareToWithdrawStake` was called
+- Passed at least `sfc.contract.stakeLockPeriodEpochs()` epochs since `prepareToWithdrawStake` was called
 
 ### Partially withdraw stake
 
@@ -104,10 +104,27 @@ Note that a number of seconds and epochs must elaspe since `prepareToWithdrawSta
 If staker is a cheater (i.e. doublesigned in DAG), then object will be erased, but stake won't be withdrawn (i.e. will be slashed).
 
 ```js
-sfc.withdrawByRequest(`request ID`, {from: `address`})
+sfc.contract.withdrawByRequest(`request ID`, {from: `address`})
 ```
 
 #### Checks
-- Passed at least `sfc.stakeLockPeriodTime()` seconds since `prepareToWithdrawStakePartial`
-- Passed at least `sfc.stakeLockPeriodEpochs()` epochs since `prepareToWithdrawStakePartial`
+- Passed at least `sfc.contract.stakeLockPeriodTime()` seconds since `prepareToWithdrawStakePartial`
+- Passed at least `sfc.contract.stakeLockPeriodEpochs()` epochs since `prepareToWithdrawStakePartial`
 
+### Lock up
+
+Lock up stake.
+
+Rewards for a non-locked stake are 30% (base rate) of full rewards for the locked stake.
+
+Note that it's impossible to withdraw stake until lockup period has passed.
+
+- `lockup duration` - lockup duration in seconds. Must be >= 14 days, <= 365 days.
+
+```js
+sfc.contract.lockUpStake(`lockup duration`, {from: `address`})
+```
+
+#### Checks
+- `lockup duration` >= 14 days
+- `lockup duration` <= 365 days

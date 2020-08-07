@@ -4,20 +4,18 @@
 
 Delegate a certain amount of FTM to a staker.
 
-Note that you can only delegate to one staker per address. If you already have a delegation, then you have to either create a new address or withdraw previous delegation.
-
 Delegation is applied in next epoch.
 
 Minimum delegation `amount` is 1.0 FTM.
 
 ```js
-sfc.createDelegation(`stakerID`, {from: `address`, value: web3.toWei(`amount`, "ftm")})
+sfc.contract.createDelegation(`stakerID`, {from: `address`, value: web3.toWei(`amount`, "ftm")})
 ```
 
 #### Checks
 - Staker must exist
 - Staker is active: staker isn't a cheater, isn't pruned for being offline, didn't prepare to withdraw
-- Delegated amount is greater or equal to `sfc.minDelegation()`
+- Delegated amount is greater or equal to `sfc.contract.minDelegation()`
 - No more than one delegation per address
 - This address isn't a staker
 - `Total amount of delegations to staker` is less or equal to `15.0` * `staker's stake amount`
@@ -33,7 +31,7 @@ The new stake will be applied in next epoch.
 Minimum stake to increase is 1.0 FTM.
 
 ```js
-sfc.increaseDelegation({from:`address`, value: web3.toWei(`amount`, "ftm")})
+sfc.contract.increaseDelegation(`stakerID`, {from:`address`, value: web3.toWei(`amount`, "ftm")})
 ```
 
 #### Checks
@@ -41,7 +39,7 @@ sfc.increaseDelegation({from:`address`, value: web3.toWei(`amount`, "ftm")})
 - Delegation isn't deactivated
 - All delegation rewards are claimed. Locked rewards that are claimed are stashed until they are unlocked.
 - Staker is active: staker isn't a cheater, isn't pruned for being offline, didn't prepare to withdraw
-- Increased amount is greater or equal to `sfc.minDelegationIncrease()`
+- Increased amount is greater or equal to `sfc.contract.minDelegationIncrease()`
 
 ### Request to fully withdraw delegated stake
 
@@ -54,13 +52,13 @@ Pay attention that stashed rewards will be burned within this call, unless deleg
 The validator's stake will be decreased in next epoch by amount of delegation.
 
 ```js
-sfc.prepareToWithdrawDelegation({from: `address`})
+sfc.contract.prepareToWithdrawDelegation(`stakerID`, {from: `address`})
 ```
 
 #### Checks
-- Delegator must exist
+- Delegation must exist
 - All delegation rewards are claimed
-- Delegator isn't deactivated (i.e. didn't prepare to withdraw)
+- Delegation isn't deactivated (i.e. didn't prepare to withdraw)
 
 ### Request to partially withdraw delegated stake
 
@@ -73,18 +71,18 @@ Note that it's not possible to call this function until all the rewards are clai
 `request ID` is any number which wasn't used by delegator before.
 Remember this number, it'll be needed to finalize withdrawal. Use `0` if not sure.
 
-Delegator cannot prepare to withdraw the whole stake with this call.
+Delegator cannot prepare to withdraw the whole stake with this call. Use `prepareToWithdrawDelegation` for this case.
 
 The validator's stake will be decreased in next epoch by `amount to withdraw`.
 
 ```js
-sfc.prepareToWithdrawDelegationPartial(`request ID`, web3.toWei(`amount to withdraw`, "ftm"), {from: `address`})
+sfc.contract.prepareToWithdrawDelegationPartial(`request ID`, `stakerID`, web3.toWei(`amount to withdraw`, "ftm"), {from: `address`})
 ```
 
 #### Checks
-- Delegator must exist
+- Delegation must exist
 - All delegation rewards are claimed
-- Delegator isn't deactivated (i.e. didn't prepare to withdraw)
+- Delegation isn't deactivated (i.e. didn't prepare to withdraw)
 - request ID isn't occupied by another request
 - `amount to withdraw` >= `minDelegationDecrease()`
 - `left amount` >= `minDelegation()`
@@ -98,13 +96,13 @@ Note that a number of seconds and epochs must elapse since `prepareToWithdrawDel
 If staker is a cheater (i.e. doublesigned in DAG), then delegation will be erased, but delegated stake won't be withdrawn (i.e. will be slashed).
 
 ```js
-sfc.withdrawDelegation({from: `address`})
+sfc.contract.withdrawDelegation(`stakerID`, {from: `address`})
 ```
 
 #### Checks
-- Either passed at least `sfc.delegationLockPeriodTime()` seconds since `prepareToWithdrawDelegation` was called,
+- Either passed at least `sfc.contract.delegationLockPeriodTime()` seconds since `prepareToWithdrawDelegation` was called,
 or validator has withdrawn already
-- Either passed at least `sfc.delegationLockPeriodEpochs()` epochs since `prepareToWithdrawDelegation` was called,
+- Either passed at least `sfc.contract.delegationLockPeriodEpochs()` epochs since `prepareToWithdrawDelegation` was called,
 or validator has withdrawn already
 
 ### Partially withdraw delegated stake
@@ -116,12 +114,35 @@ Note that a number of seconds and epochs must elapse since `prepareToWithdrawDel
 If staker is a cheater (i.e. doublesigned in DAG), then object will be erased, but stake won't be withdrawn (i.e. will be slashed).
 
 ```js
-sfc.withdrawByRequest(`request ID`, {from: `address`})
+sfc.contract.withdrawByRequest(`request ID`, {from: `address`})
 ```
 
 #### Checks
-- Either passed at least `sfc.delegationLockPeriodTime()` seconds since `prepareToWithdrawDelegationPartial` was called,
+- Either passed at least `sfc.contract.delegationLockPeriodTime()` seconds since `prepareToWithdrawDelegationPartial` was called,
 or validator has withdrawn already
-- Either passed at least `sfc.delegationLockPeriodEpochs()` epochs since `prepareToWithdrawDelegationPartial` was called,
+- Either passed at least `sfc.contract.delegationLockPeriodEpochs()` epochs since `prepareToWithdrawDelegationPartial` was called,
 or validator has withdrawn already
 
+### Lock up
+
+Lock up delegation.
+
+Rewards for a non-locked stake are 30% (base rate) of full rewards for the locked stake.
+
+Note that in a case of starting withdrawal before lockup period expired, the following penalty will be withheld from a withdrawn amount:
+- 85% of rewards received for epochs during the lockup period. On partial withdrawal, the penalty is multipled by a ratio of withdrawn stake (in a case of withdrawing a half of stake, `85%`/2=`42.5%` penalty is applied). 85% is calculated as (`base rate = 30%`)/2 + `lockup rate = 70%`.
+
+Note that validator's stake must be locked up before validator's delegations can lock their stake. The specified lockup period of a delegation cannot end later than a current lockup period of the validator.
+
+Arguments:
+- `lockup duration` - lockup duration in seconds. Must be >= 14 days, <= 365 days.
+
+```js
+sfc.contract.lockUpDelegation(`lockup duration`, `stakerID`, {from: `address`})
+```
+
+#### Checks
+- Previous lockup period (if any) end earlier than the new period
+- `lockup duration` >= 14 days
+- `lockup duration` <= 365 days
+- Validator's lockup period end later than delegation's lockup period
