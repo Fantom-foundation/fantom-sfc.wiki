@@ -9,13 +9,13 @@ Delegation is applied in next epoch.
 Minimum delegation `amount` is 1.0 FTM.
 
 ```js
-sfc.contract.createDelegation(`stakerID`, {from: `address`, value: web3.toWei(`amount`, "ftm")})
+sfcc.createDelegation(`stakerID`, {from: `address`, value: web3.toWei(`amount`, "ftm")})
 ```
 
 #### Checks
 - Staker must exist
 - Staker is active: staker isn't a cheater, isn't pruned for being offline, didn't prepare to withdraw
-- Delegated amount is greater or equal to `sfc.contract.minDelegation()`
+- Delegated amount is greater or equal to `sfcc.minDelegation()`
 - No more than one delegation per address
 - This address isn't a staker
 - `Total amount of delegations to staker` is less or equal to `15.0` * `staker's stake amount`
@@ -31,7 +31,7 @@ The new stake will be applied in next epoch.
 Minimum stake to increase is 1.0 FTM.
 
 ```js
-sfc.contract.increaseDelegation(`stakerID`, {from:`address`, value: web3.toWei(`amount`, "ftm")})
+sfcc.increaseDelegation(`stakerID`, {from:`address`, value: web3.toWei(`amount`, "ftm")})
 ```
 
 #### Checks
@@ -39,7 +39,7 @@ sfc.contract.increaseDelegation(`stakerID`, {from:`address`, value: web3.toWei(`
 - Delegation isn't deactivated
 - All delegation rewards are claimed. Locked rewards that are claimed are stashed until they are unlocked.
 - Staker is active: staker isn't a cheater, isn't pruned for being offline, didn't prepare to withdraw
-- Increased amount is greater or equal to `sfc.contract.minDelegationIncrease()`
+- Increased amount is greater or equal to `sfcc.minDelegationIncrease()`
 
 ### Request to fully withdraw delegated stake
 
@@ -52,7 +52,7 @@ Pay attention that stashed rewards will be burned within this call, unless deleg
 The validator's stake will be decreased in next epoch by amount of delegation.
 
 ```js
-sfc.contract.prepareToWithdrawDelegation(`stakerID`, {from: `address`})
+sfcc.prepareToWithdrawDelegation(`stakerID`, {from: `address`})
 ```
 
 #### Checks
@@ -76,7 +76,7 @@ Delegator cannot prepare to withdraw the whole stake with this call. Use `prepar
 The validator's stake will be decreased in next epoch by `amount to withdraw`.
 
 ```js
-sfc.contract.prepareToWithdrawDelegationPartial(`request ID`, `stakerID`, web3.toWei(`amount to withdraw`, "ftm"), {from: `address`})
+sfcc.prepareToWithdrawDelegationPartial(`request ID`, `stakerID`, web3.toWei(`amount to withdraw`, "ftm"), {from: `address`})
 ```
 
 #### Checks
@@ -96,13 +96,13 @@ Note that a number of seconds and epochs must elapse since `prepareToWithdrawDel
 If staker is a cheater (i.e. doublesigned in DAG), then delegation will be erased, but delegated stake won't be withdrawn (i.e. will be slashed).
 
 ```js
-sfc.contract.withdrawDelegation(`stakerID`, {from: `address`})
+sfcc.withdrawDelegation(`stakerID`, {from: `address`})
 ```
 
 #### Checks
-- Either passed at least `sfc.contract.delegationLockPeriodTime()` seconds since `prepareToWithdrawDelegation` was called,
+- Either passed at least `sfcc.delegationLockPeriodTime()` seconds since `prepareToWithdrawDelegation` was called,
 or validator has withdrawn already
-- Either passed at least `sfc.contract.delegationLockPeriodEpochs()` epochs since `prepareToWithdrawDelegation` was called,
+- Either passed at least `sfcc.delegationLockPeriodEpochs()` epochs since `prepareToWithdrawDelegation` was called,
 or validator has withdrawn already
 
 ### Partially withdraw delegated stake
@@ -114,35 +114,35 @@ Note that a number of seconds and epochs must elapse since `prepareToWithdrawDel
 If staker is a cheater (i.e. doublesigned in DAG), then object will be erased, but stake won't be withdrawn (i.e. will be slashed).
 
 ```js
-sfc.contract.withdrawByRequest(`request ID`, {from: `address`})
+sfcc.withdrawByRequest(`request ID`, {from: `address`})
 ```
 
 #### Checks
-- Either passed at least `sfc.contract.delegationLockPeriodTime()` seconds since `prepareToWithdrawDelegationPartial` was called,
+- Either passed at least `sfcc.delegationLockPeriodTime()` seconds since `prepareToWithdrawDelegationPartial` was called,
 or validator has withdrawn already
-- Either passed at least `sfc.contract.delegationLockPeriodEpochs()` epochs since `prepareToWithdrawDelegationPartial` was called,
+- Either passed at least `sfcc.delegationLockPeriodEpochs()` epochs since `prepareToWithdrawDelegationPartial` was called,
 or validator has withdrawn already
 
 ### Lock up
 
 Lock up delegation.
 
-Rewards for a non-locked stake are 30% (base rate) of full rewards for the locked stake.
+Reward for a non-locked stake is 30% (base rate) of the full reward for a locked stake.
 
-Note that in a case of starting withdrawal before lockup period expired, the following penalty will be withheld from a withdrawn amount:
-- 85% of rewards received for epochs during the lockup period. On partial withdrawal, the penalty is multipled by a ratio of withdrawn stake (in a case of withdrawing a half of stake, `85%`/2=`42.5%` penalty is applied). 85% is calculated as (`base rate = 30%`)/2 + `lockup rate = 70%`.
+Note that, if withdrawal is to be made before lockup period expired, the following penalty will be withheld from the withdrawn amount:
+- 85% of rewards received for epochs during the lockup period. On partial withdrawal, the penalty is multiplied by a ratio of withdrawn stake (in a case of withdrawing a half of stake, `85%`/2=`42.5%` penalty is applied). 85% is the penalty calculated as (`base rate = 30%`)/2 + `lockup rate = 70%`.
 
-Note that validator's stake must be locked up before validator's delegations can lock their stake. The specified lockup period of a delegation cannot end later than a current lockup period of the validator.
+Note that validator's stake must be locked up before validator's delegations can lock their stake. The specified lockup period of a delegation must not exceed the validator's current lockup period.
 
 Arguments:
 - `lockup duration` - lockup duration in seconds. Must be >= 14 days, <= 365 days.
 
 ```js
-sfc.contract.lockUpDelegation(`lockup duration`, `stakerID`, {from: `address`})
+sfcc.lockUpDelegation(`lockup duration`, `stakerID`, {from: `address`})
 ```
 
 #### Checks
-- Previous lockup period (if any) end earlier than the new period
+- Previous lockup period (if any) must end before the new period starts.
 - `lockup duration` >= 14 days
 - `lockup duration` <= 365 days
-- Validator's lockup period end later than delegation's lockup period
+- Validator's lockup period must end after delegation's lockup period will expire.
