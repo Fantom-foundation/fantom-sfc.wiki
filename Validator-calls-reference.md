@@ -17,34 +17,7 @@ sfcc.createStake([], {from:`address`, value: web3.toWei(`amount`, "ftm")})
 
 ### Increase validator stake
 
-Increase stake by amount of sent FTM.
-
-The new stake will be applied in next epoch.
-
-```js
-sfcc.increaseStake({from:`address`, value: web3.toWei(`amount`, "ftm")})
-```
-
-#### Checks
-- Amount is greater or equal to `sfcc.minStakeIncrease()`
-- Staker exists
-- Staker is active: staker isn't a cheater, isn't pruned for being offline, didn't prepare to withdraw
-
-### Request to fully withdraw validator stake
-
-Put in a request to withdraw stake, can then call withdrawStake() function after enough seconds and epochs have passed.
-
-Note that it's not possible to call this function until all the rewards are claimed (rewards may be claimed even if they're locked).
-
-Pay attention that stashed rewards will be burned within this call.
-
-After calling this function, validators won't be a validator in next epoch.
-
-This call doesn't affect already earned rewards by delegators and staker.
-
-```js
-sfcc.prepareToWithdrawStake({from: `address`})
-```
+Not availible since sfc2.0.2-rc2.
 
 #### Checks
 - Staker must exist

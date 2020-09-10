@@ -22,24 +22,7 @@ sfcc.createDelegation(`stakerID`, {from: `address`, value: web3.toWei(`amount`, 
 
 ### Increase delegation stake
 
-Increase stake by amount of sent FTM.
-
-Note that it's not possible to call this function until all the rewards are claimed (rewards may be claimed even if they're locked). Locked rewards that are claimed are stashed until they are unlocked.
-
-The new stake will be applied in next epoch.
-
-Minimum stake to increase is 1.0 FTM.
-
-```js
-sfcc.increaseDelegation(`stakerID`, {from:`address`, value: web3.toWei(`amount`, "ftm")})
-```
-
-#### Checks
-- Delegation must exist
-- Delegation isn't deactivated
-- All delegation rewards are claimed. Locked rewards that are claimed are stashed until they are unlocked.
-- Staker is active: staker isn't a cheater, isn't pruned for being offline, didn't prepare to withdraw
-- Increased amount is greater or equal to `sfcc.minDelegationIncrease()`
+Not availible since sfc2.0.2-rc2.
 
 ### Request to fully withdraw delegated stake
 
