@@ -19,20 +19,13 @@ sfcc.createStake([], {from:`address`, value: web3.toWei(`amount`, "ftm")})
 
 Not availible since sfc2.0.2-rc2.
 
-#### Checks
-- Staker must exist
-- All staker rewards are claimed
-- Staker isn't deactivated (i.e. didn't prepare to withdraw)
-
 ### Request to partially withdraw validator stake
 
-Put in a request to partially withdraw stake. After a number of seconds and epochs have passed since calling the function below, you will be able to call withdrawByRequest() successfully.
+To partially withdraw stake. This function can only be called after all the rewards are claimed (rewards may be claimed even if they're locked). Pay attention that proportional part of stashed rewards will be burned within this call, due to penalty for early withdrawal.
 
-Note that it's not possible to call this function until all the rewards are claimed (rewards may be claimed even if they're locked).
+After calling partially withdrawing stake for a number of seconds and epochs, you will be able to call `withdrawByRequest()` successfully.
 
-Pay attention that proportional part of stashed rewards will be burned within this call.
-
-`request ID` is any number which wasn't used by validator before.
+`request ID` is any number which wasn't used by this validator previously.
 Remember this number, it'll be needed to finalize withdrawal. Use `0` if not sure.
 
 Validator cannot leave less stake than `minStake()` or less than `delegations amount` * `15.0`.
@@ -54,27 +47,12 @@ sfcc.prepareToWithdrawStakePartial(`request ID`, web3.toWei(`amount to withdraw`
 - `left amount` >= `minStake()`
 - `left amount` >= `delegations amount` * `15.0`
 
-### Fully withdraw stake
-
-After enough seconds and epochs have passed since calling PreparedToWithdrawStake(), validator can call this function successfully.
-
-If staker is a cheater (i.e. doublesigned in DAG), then staker will be erased, but delegated stake won't be withdrawn (i.e. will be slashed).
-
-```js
-sfcc.withdrawStake({from: `address`})
-```
-
-#### Checks
-- Passed at least `sfcc.stakeLockPeriodTime()` seconds since `prepareToWithdrawStake` was called
-- Passed at least `sfcc.stakeLockPeriodEpochs()` epochs since `prepareToWithdrawStake` was called
 
 ### Partially withdraw stake
 
-Finalize withdrawal request. Erases request object and withdraws requested stake, transfers requested stake to account address.
+To finalize withdrawal request, wait for number of seconds and epochs must elaps since `prepareToWithdrawStakePartial` call. Erases request object and withdraws requested stake, transfers requested stake to account address.
 
-Note that a number of seconds and epochs must elaspe since `prepareToWithdrawStakePartial` call.
-
-If staker is a cheater (i.e. doublesigned in DAG), then object will be erased, but stake won't be withdrawn (i.e. will be slashed).
+If staker is a cheater (i.e. double-signed), then object will be erased, but stake won't be withdrawn (i.e. will be slashed).
 
 ```js
 sfcc.withdrawByRequest(`request ID`, {from: `address`})
@@ -84,19 +62,41 @@ sfcc.withdrawByRequest(`request ID`, {from: `address`})
 - Passed at least `sfcc.stakeLockPeriodTime()` seconds since `prepareToWithdrawStakePartial`
 - Passed at least `sfcc.stakeLockPeriodEpochs()` epochs since `prepareToWithdrawStakePartial`
 
-### Lock up
 
-Lock up stake.
+
+### Fully withdraw stake
+
+Validator can call `prepareToWithdrawStake` to prepare to withdraw their stake fully. It only applies if the stake is not locked (lockup has expired), or validator is offline.
+
+```js
+sfcc.prepareToWithdrawStake({from: address})
+````
+
+
+After enough seconds and epochs have passed since calling `prepareToWithdrawStake()`, validator can call this function successfully.
+
+If staker is a cheater (i.e. double-signed), then staker will be erased, but delegated stake won't be withdrawn (i.e. will be slashed).
+
+```js
+sfcc.withdrawStake({from: `address`})
+```
+
+#### Checks
+- Passed at least `sfcc.stakeLockPeriodTime()` seconds since `prepareToWithdrawStake` was called
+- Passed at least `sfcc.stakeLockPeriodEpochs()` epochs since `prepareToWithdrawStake` was called
+
+
+### Lock up stake
 
 Reward for a non-locked stake is 30% (base rate) of the full reward for a locked stake.
+It is impossible to withdraw stake until lockup period has expired.
 
-Note that it's impossible to withdraw stake until lockup period has expired.
-
-- `lockup duration` - lockup duration in seconds. Must be >= 14 days, <= 365 days.
 
 ```js
 sfcc.lockUpStake(`lockup duration`, {from: `address`})
 ```
+
+`lockup duration` is lockup duration in seconds. Must be >= 14 days, <= 365 days.
 
 #### Checks
 - `lockup duration` >= 14 days

@@ -26,9 +26,9 @@ Not availible since sfc2.0.2-rc2.
 
 ### Request to fully withdraw delegated stake
 
-Put in a request to withdraw delegated stake. After a number of seconds and epochs have passed since calling the function below, you will be able to call `withdrawDelegation()` successfully.
+Put in a request to withdraw delegated stake. After a number of seconds and epochs have passed since calling the function below, you will be able to call withdrawDelegation() successfully.
 
-Note that it's not possible to call this function until all the rewards are claimed (rewards may be claimed even if they're locked).
+After calling this function, you won't be able to claim rewards anymore. Claim all the rewards before calling this function.
 
 Pay attention that stashed rewards will be burned within this call, unless delegator called this function AFTER validator has prepared to withdraw.
 
@@ -45,9 +45,8 @@ sfcc.prepareToWithdrawDelegation(`stakerID`, {from: `address`})
 
 ### Request to partially withdraw delegated stake
 
-Put in a request to partially withdraw delegated stake. After a number of seconds and epochs have passed since calling the function below, you will be able to call `withdrawByRequest()` successfully.
-
-Note that it's not possible to call this function until all the rewards are claimed (rewards may be claimed even if they're locked). Locked rewards that are claimed are stashed until they are unlocked.
+Put in a request to partially withdraw delegated stake. This function can be callled after all the rewards are claimed (rewards may be claimed even if they're locked). Locked rewards that are claimed are stashed until they are unlocked.
+After a number of seconds and epochs have passed since calling the function below, you will be able to call `withdrawByRequest()` successfully.
 
 **The proportional part of stashed rewards will be burned within this call, unless delegator called this function AFTER validator has prepared to withdraw**.
 
@@ -76,17 +75,15 @@ Withdraw delegated stake. Erases delegation object and withdraws delegated stake
 
 Note that a number of seconds and epochs must elapse since `prepareToWithdrawDelegation` call.
 
-If staker is a cheater (i.e. doublesigned in DAG), then delegation will be erased, but delegated stake won't be withdrawn (i.e. will be slashed).
+If staker is a cheater (i.e. double-signed), then delegation will be erased, but delegated stake won't be withdrawn (i.e. will be slashed).
 
 ```js
 sfcc.withdrawDelegation(`stakerID`, {from: `address`})
 ```
 
 #### Checks
-- Either passed at least `sfcc.delegationLockPeriodTime()` seconds since `prepareToWithdrawDelegation` was called,
-or validator has withdrawn already
-- Either passed at least `sfcc.delegationLockPeriodEpochs()` epochs since `prepareToWithdrawDelegation` was called,
-or validator has withdrawn already
+- Either passed at least `sfcc.delegationLockPeriodTime()` seconds since `prepareToWithdrawDelegation` was called, or validator has withdrawn already
+- Either passed at least `sfcc.delegationLockPeriodEpochs()` epochs since `prepareToWithdrawDelegation` was called, or validator has withdrawn already
 
 ### Partially withdraw delegated stake
 
@@ -94,7 +91,7 @@ Finalize withdrawal request. Erases request object and withdraws requested stake
 
 Note that a number of seconds and epochs must elapse since `prepareToWithdrawDelegationPartial` call.
 
-If staker is a cheater (i.e. doublesigned in DAG), then object will be erased, but stake won't be withdrawn (i.e. will be slashed).
+If staker is a cheater (i.e. double-signed), then object will be erased, but stake won't be withdrawn (i.e. will be slashed).
 
 ```js
 sfcc.withdrawByRequest(`request ID`, {from: `address`})
@@ -106,23 +103,19 @@ or validator has withdrawn already
 - Either passed at least `sfcc.delegationLockPeriodEpochs()` epochs since `prepareToWithdrawDelegationPartial` was called,
 or validator has withdrawn already
 
-### Lock up
-
-Lock up delegation.
+### Lock up delegation
 
 Reward for a non-locked stake is 30% (base rate) of the full reward for a locked stake.
-
-Note that, if withdrawal is to be made before lockup period expired, the following penalty will be withheld from the withdrawn amount:
-- 85% of rewards received for epochs during the lockup period. On partial withdrawal, the penalty is multiplied by a ratio of withdrawn stake (in a case of withdrawing a half of stake, `85%`/2=`42.5%` penalty is applied). 85% is the penalty calculated as (`base rate = 30%`)/2 + `lockup rate = 70%`.
+If withdrawal is to be made before lockup period expired, the following penalty will be withheld from the withdrawn amount:
+- 85% of rewards received for epochs during the lockup period. On partial withdrawal, the penalty is multiplied by a ratio of withdrawn stake (in a case of withdrawing a half of stake, 85%/2=42.5% penalty is applied). 85% is the penalty calculated as (base rate = 30%)/2 + lockup rate = 70%.
 
 Note that validator's stake must be locked up before validator's delegations can lock their stake. The specified lockup period of a delegation must not exceed the validator's current lockup period.
-
-Arguments:
-- `lockup duration` - lockup duration in seconds. Must be >= 14 days, <= 365 days.
 
 ```js
 sfcc.lockUpDelegation(`lockup duration`, `stakerID`, {from: `address`})
 ```
+
+`lockup duration` is lockup duration in seconds. Must be >= 14 days, <= 365 days.
 
 #### Checks
 - Previous lockup period (if any) must end before the new period starts.
