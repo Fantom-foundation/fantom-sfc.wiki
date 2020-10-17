@@ -30,8 +30,6 @@ Put in a request to withdraw delegated stake. After a number of seconds and epoc
 
 After calling this function, you won't be able to claim rewards anymore. Claim all the rewards before calling this function.
 
-Pay attention that stashed rewards will be burned within this call, unless delegator called this function AFTER validator has prepared to withdraw.
-
 The validator's stake will be decreased in next epoch by amount of delegation.
 
 ```js
@@ -45,10 +43,8 @@ sfcc.prepareToWithdrawDelegation(`stakerID`, {from: `address`})
 
 ### Request to partially withdraw delegated stake
 
-Put in a request to partially withdraw delegated stake. This function can be callled after all the rewards are claimed (rewards may be claimed even if they're locked). Locked rewards that are claimed are stashed until they are unlocked.
+Put in a request to partially withdraw delegated stake. This function can be called after all the rewards are claimed.
 After a number of seconds and epochs have passed since calling the function below, you will be able to call `withdrawByRequest()` successfully.
-
-**The proportional part of stashed rewards will be burned within this call, unless delegator called this function AFTER validator has prepared to withdraw**.
 
 `request ID` is any number which wasn't used by delegator before.
 Remember this number, it'll be needed to finalize withdrawal. Use `0` if not sure.

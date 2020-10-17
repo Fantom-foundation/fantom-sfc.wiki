@@ -21,7 +21,9 @@ Not availible since sfc2.0.2-rc2.
 
 ### Request to partially withdraw validator stake
 
-To partially withdraw stake. This function can only be called after all the rewards are claimed (rewards may be claimed even if they're locked). Pay attention that proportional part of stashed rewards will be burned within this call, due to penalty for early withdrawal.
+To partially withdraw stake. This function can only be called after all the rewards are claimed.
+
+Note that locked validator cannot withdraw his stake.
 
 After calling partially withdrawing stake for a number of seconds and epochs, you will be able to call `withdrawByRequest()` successfully.
 
@@ -40,6 +42,7 @@ sfcc.prepareToWithdrawStakePartial(`request ID`, web3.toWei(`amount to withdraw`
 
 #### Checks
 - Staker must exist
+- Staker isn't locked
 - All staker rewards are claimed
 - Staker isn't deactivated (i.e. didn't prepare to withdraw)
 - request ID isn't occupied by another request
@@ -62,16 +65,23 @@ sfcc.withdrawByRequest(`request ID`, {from: `address`})
 - Passed at least `sfcc.stakeLockPeriodTime()` seconds since `prepareToWithdrawStakePartial`
 - Passed at least `sfcc.stakeLockPeriodEpochs()` epochs since `prepareToWithdrawStakePartial`
 
-
-
-### Fully withdraw stake
+### Request to fully withdraw stake
 
 Validator can call `prepareToWithdrawStake` to prepare to withdraw their stake fully. It only applies if the stake is not locked (lockup has expired), or validator is offline.
+
+Note that locked validator cannot withdraw his stake.
 
 ```js
 sfcc.prepareToWithdrawStake({from: address})
 ````
 
+#### Checks
+- Staker must exist
+- Staker isn't locked
+- All staker rewards are claimed
+- Staker isn't deactivated (i.e. didn't prepare to withdraw)
+
+### Fully withdraw stake
 
 After enough seconds and epochs have passed since calling `prepareToWithdrawStake()`, validator can call this function successfully.
 
