@@ -111,3 +111,4 @@ sfcc.lockUpStake(`lockup duration`, {from: `address`})
 #### Checks
 - `lockup duration` >= 14 days
 - `lockup duration` <= 365 days
+- All the lockup rewards are claimed (including the last epoch of lockup period).

@@ -118,3 +118,5 @@ sfcc.lockUpDelegation(`lockup duration`, `stakerID`, {from: `address`})
 - `lockup duration` >= 14 days
 - `lockup duration` <= 365 days
 - Validator's lockup period must end after delegation's lockup period will expire.
+- Validator is active: validator isn't a cheater, isn't pruned for being offline, didn't prepare to withdraw
+- All the lockup rewards are claimed (including the last epoch of lockup period).
