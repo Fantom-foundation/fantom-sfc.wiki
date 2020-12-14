@@ -46,6 +46,7 @@ sfcc.prepareToWithdrawStakePartial(`request ID`, web3.toWei(`amount to withdraw`
 - `amount to withdraw` >= `minStakeDecrease()`
 - `left amount` >= `minStake()`
 - `left amount` >= `delegations amount` * `15.0`
+- Validator's outstanding SFTM balance is zero
 
 
 ### Partially withdraw stake
@@ -76,6 +77,7 @@ sfcc.prepareToWithdrawStake({from: address})
 - Staker must exist
 - All staker rewards are claimed
 - Staker isn't deactivated (i.e. didn't prepare to withdraw)
+- Validator's outstanding SFTM balance is zero
 
 ### Fully withdraw stake
 

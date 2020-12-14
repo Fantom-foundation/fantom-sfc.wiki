@@ -40,6 +40,7 @@ sfcc.prepareToWithdrawDelegation(`stakerID`, {from: `address`})
 - Delegation must exist
 - All delegation rewards are claimed
 - Delegation isn't deactivated (i.e. didn't prepare to withdraw)
+- Delegation's outstanding SFTM balance is zero
 
 ### Request to partially withdraw delegated stake
 
@@ -64,6 +65,7 @@ sfcc.prepareToWithdrawDelegationPartial(`request ID`, `stakerID`, web3.toWei(`am
 - request ID isn't occupied by another request
 - `amount to withdraw` >= `minDelegationDecrease()`
 - `left amount` >= `minDelegation()`
+- Delegation's outstanding SFTM balance is zero
 
 ### Fully withdraw delegated stake
 
