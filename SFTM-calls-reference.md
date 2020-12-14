@@ -34,12 +34,12 @@ Checks:
 - User's outstanding balance is strictly smaller than user's stake amount
 
 ```js
-stakeTokenizer.mintSFTM(`stakerID`, {from: `address`})
+stakeTokenizer.mintSFTM('stakerID', {from: 'address'})
 ```
 
 ### Get outstanding SFTM balance
 ```js
-stakeTokenizer.outstandingSFTM(`address`, `stakerID`)
+stakeTokenizer.outstandingSFTM('address', 'stakerID')
 ```
 
 ### Redeem SFTM
@@ -51,8 +51,8 @@ The call can be used by both validator and delegator:
 - Delegator has to pass validator's stakerID as an argument
 
 ```js
-sftm.approve(stakeTokenizer.address, `amount`, {from: `address`})
-stakeTokenizer.redeemSFTM(`stakerID`, `amount`, {from: `address`})
+sftm.approve(stakeTokenizer.address, 'amount', {from: 'address'})
+stakeTokenizer.redeemSFTM('stakerID', 'amount', {from: 'address'})
 ```
 
 Checks:
