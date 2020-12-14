@@ -23,8 +23,6 @@ Not availible since sfc2.0.2-rc2.
 
 To partially withdraw stake. This function can only be called after all the rewards are claimed.
 
-Note that locked validator cannot withdraw his stake.
-
 After calling partially withdrawing stake for a number of seconds and epochs, you will be able to call `withdrawByRequest()` successfully.
 
 `request ID` is any number which wasn't used by this validator previously.
@@ -42,7 +40,6 @@ sfcc.prepareToWithdrawStakePartial(`request ID`, web3.toWei(`amount to withdraw`
 
 #### Checks
 - Staker must exist
-- Staker isn't locked
 - All staker rewards are claimed
 - Staker isn't deactivated (i.e. didn't prepare to withdraw)
 - request ID isn't occupied by another request
@@ -67,7 +64,7 @@ sfcc.withdrawByRequest(`request ID`, {from: `address`})
 
 ### Request to fully withdraw stake
 
-Validator can call `prepareToWithdrawStake` to prepare to withdraw their stake fully. It only applies if the stake is not locked (lockup has expired), or validator is offline.
+Validator can call `prepareToWithdrawStake` to prepare to withdraw their stake fully.
 
 Note that locked validator cannot withdraw his stake.
 
@@ -77,7 +74,6 @@ sfcc.prepareToWithdrawStake({from: address})
 
 #### Checks
 - Staker must exist
-- Staker isn't locked
 - All staker rewards are claimed
 - Staker isn't deactivated (i.e. didn't prepare to withdraw)
 
@@ -99,8 +95,9 @@ sfcc.withdrawStake({from: `address`})
 ### Lock up stake
 
 Reward for a non-locked stake is 30% (base rate) of the full reward for a locked stake.
-It is impossible to withdraw stake until lockup period has expired.
 
+If withdrawal is to be made before lockup period expired, the following penalty will be withheld from the withdrawn amount:
+- 85% of rewards received for epochs during the lockup period. On partial withdrawal, the penalty is multiplied by a ratio of withdrawn stake (in a case of withdrawing a half of stake, 85%/2=42.5% penalty is applied). 85% is the penalty calculated as (base rate = 30%)/2 + lockup rate = 70%.
 
 ```js
 sfcc.lockUpStake(`lockup duration`, {from: `address`})
