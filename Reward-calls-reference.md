@@ -15,32 +15,32 @@ Rewards may be claimed in either non-compound or compound mode:
 For delegation in non-compound mode:
 ```js
 // check you have rewards to claim:
-sfcc.calcDelegationRewards(`address`, `stakerID`, 0, maxEpochs) // returns: rewards amount, first claimed epoch, last claimed epoch
+sfcc.calcDelegationRewards("0xAddress", stakerID, 0, maxEpochs) // returns: rewards amount, first claimed epoch, last claimed epoch
 // claim rewards:
-sfcc.claimDelegationRewards(maxEpochs, `stakerID`, {from: `address`})
+sfcc.claimDelegationRewards(maxEpochs, stakerID, {from: "0xAddress"})
 ```
 For delegation in compound mode:
 ```js
 // check you have rewards to claim:
-sfcc.calcDelegationCompoundRewards(`address`, `stakerID`, 0, maxEpochs) // returns: rewards amount, first claimed epoch, last claimed epoch
+sfcc.calcDelegationCompoundRewards("0xAddress", stakerID, 0, maxEpochs) // returns: rewards amount, first claimed epoch, last claimed epoch
 // claim rewards:
-sfcc.claimDelegationCompoundRewards(maxEpochs, `stakerID`, {from: `address`})
+sfcc.claimDelegationCompoundRewards(maxEpochs, stakerID, {from: "0xAddress"})
 ```
 For validator in non-compound mode:
 ```js
-YOUR_ID = sfcc.getStakerID(`address`) // if 0, then staker doesn't exist, or SFC functions aren't initialized correctly
+YOUR_ID = sfcc.getStakerID("0xAddress") // if 0, then staker doesn't exist, or SFC functions aren't initialized correctly
 // check you have rewards to claim:
 sfcc.calcValidatorRewards(YOUR_ID, 0, maxEpochs) // returns: rewards amount, first claimed epoch, last claimed epoch
 // claim rewards:
-sfcc.claimValidatorRewards(maxEpochs, {from: `address`})
+sfcc.claimValidatorRewards(maxEpochs, {from: "0xAddress"})
 ```
 For validator in compound mode:
 ```js
-YOUR_ID = sfcc.getStakerID(`address`) // if 0, then staker doesn't exist, or SFC functions aren't initialized correctly
+YOUR_ID = sfcc.getStakerID("0xAddress") // if 0, then staker doesn't exist, or SFC functions aren't initialized correctly
 // check you have rewards to claim:
 sfcc.calcValidatorCompoundRewards(YOUR_ID, 0, maxEpochs) // returns: rewards amount, first claimed epoch, last claimed epoch
 // claim rewards:
-sfcc.claimValidatorCompoundRewards(maxEpochs, {from: `address`})
+sfcc.claimValidatorCompoundRewards(maxEpochs, {from: "0xAddress"})
 ```
 
 #### Checks
