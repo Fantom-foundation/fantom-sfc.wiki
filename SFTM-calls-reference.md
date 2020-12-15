@@ -18,6 +18,8 @@ The call mints SFTM tokens equal to current stake amount
 (either validator stake amount or delegation stake amount)
 minus current outstanding SFTM balance
 
+User's stake has to be locked.
+
 The increases the outstanding SFTM balance by the minted amount of SFTM tokens. 
 
 If user is deactivated or has started a full withdrawal, then the call with revert.
@@ -31,6 +33,7 @@ The call can be used by both validator and delegator:
 Checks:
 - User isn't deactivated
 - User hasn't started a full withdrawal
+- User's stake is locked
 - User's outstanding balance is strictly smaller than user's stake amount
 
 ```js
