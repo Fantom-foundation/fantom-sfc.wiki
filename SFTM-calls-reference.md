@@ -47,7 +47,7 @@ stakeTokenizer.outstandingSFTM("0xAddress", stakerID)
 
 ### Redeem SFTM
 
-The calls burns the SFTM tokens and decreases outstanding SFTM balance.
+The call burns the SFTM tokens and decreases the outstanding SFTM balance by the burnt amount.
 
 The call can be used by both validator and delegator:
 - Validator has to pass his stakerID as an argument
