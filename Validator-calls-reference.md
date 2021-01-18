@@ -23,7 +23,7 @@ Not availible since sfc2.0.2-rc2.
 
 To partially withdraw stake. This function can only be called after all the rewards are claimed.
 
-After calling partially withdrawing stake for a number of seconds and epochs, you will be able to call `withdrawByRequest()` successfully.
+After calling partially withdrawing stake for a number of seconds and epochs, you will be able to call `partialWithdrawByRequest()` successfully.
 
 `requestID` is any number which wasn't used by this validator previously.
 Remember this number, it'll be needed to finalize withdrawal. Use `0` if not sure.
@@ -56,7 +56,7 @@ To finalize withdrawal request, wait for number of seconds and epochs must elaps
 If staker is a cheater (i.e. double-signed), then object will be erased, but stake won't be withdrawn (i.e. will be slashed).
 
 ```js
-sfcc.withdrawByRequest(requestID, {from: "0xAddress"})
+sfcc.partialWithdrawByRequest(requestID, {from: "0xAddress"})
 ```
 
 #### Checks

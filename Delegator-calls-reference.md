@@ -44,7 +44,7 @@ sfcc.prepareToWithdrawDelegation(stakerID, {from: "0xAddress"})
 ### Request to partially withdraw delegated stake
 
 Put in a request to partially withdraw delegated stake. This function can be called after all the rewards are claimed.
-After a number of seconds and epochs have passed since calling the function below, you will be able to call `withdrawByRequest()` successfully.
+After a number of seconds and epochs have passed since calling the function below, you will be able to call `partialWithdrawByRequest()` successfully.
 
 `requestID` is any number which wasn't used by delegator before.
 Remember this number, it'll be needed to finalize withdrawal. Use `0` if not sure.
@@ -90,7 +90,7 @@ Note that a number of seconds and epochs must elapse since `prepareToWithdrawDel
 If staker is a cheater (i.e. double-signed), then object will be erased, but stake won't be withdrawn (i.e. will be slashed).
 
 ```js
-sfcc.withdrawByRequest(requestID, {from: "0xAddress"})
+sfcc.partialWithdrawByRequest(requestID, {from: "0xAddress"})
 ```
 
 #### Checks
