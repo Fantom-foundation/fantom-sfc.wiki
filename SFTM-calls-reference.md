@@ -54,8 +54,8 @@ The call can be used by both validator and delegator:
 - Delegator has to pass validator's stakerID as an argument
 
 ```js
-sftm.approve(stakeTokenizer.address, amount, {from: "0xAddress"})
-stakeTokenizer.redeemSFTM(stakerID, amount, {from: "0xAddress"})
+sftm.approve(stakeTokenizer.address, web3.toWei("amount", "ftm"), {from: "0xAddress"})
+stakeTokenizer.redeemSFTM(stakerID, web3.toWei("amount", "ftm"), {from: "0xAddress"})
 ```
 
 Checks:

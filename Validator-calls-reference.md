@@ -7,7 +7,7 @@ Create a new validator (staker)
 Minimum stake is 3175000 FTM
 
 ```js
-sfcc.createStake("0x", {from:"0xAddress", value: web3.toWei(amount, "ftm")})
+sfcc.createStake("0x", {from:"0xAddress", value: web3.toWei("amount", "ftm")})
 ```
 
 #### Checks
